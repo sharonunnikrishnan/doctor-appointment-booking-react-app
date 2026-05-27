@@ -1,53 +1,108 @@
 import { useEffect, useState }
     from 'react';
 
-import api from '../api/axios';
+import Navbar
+    from '../components/Navbar';
+
+import { getDoctors }
+    from '../services/doctorService';
 
 function Doctors() {
     const [doctors, setDoctors]
         = useState([]);
 
+    const [loading, setLoading]
+        = useState(true);
+
     useEffect(() => {
-
-        loadDoctors();
-
+        getDoctors()
+            .then(response => {
+                setDoctors(response.data);
+            })
+            .catch(error => {
+                console.error(error);
+            })
+            .finally(() => {
+                setLoading(false);
+            });
     }, []);
 
-    const loadDoctors =
-        async () => {
-            const response =
-                await api.get(
-                    '/doctors'
-                );
-
-            setDoctors(
-                response.data.data
-            );
-        };
-
     return (
+
         <>
-            <h1>
-                Doctors
-            </h1>
+            <Navbar />
 
-            {
-                doctors.map(
-                    doctor => (
+            <div className="container mt-4">
 
-                        <div
-                            key={doctor.id}
-                        >
-                            {
-                                doctor.name
-                            }
+                <h2>
+                    Available Doctors
+                </h2>
 
-                            {
-                                doctor.specialization
-                            }
-                        </div>
-                    ))
-            }
+                {
+                    loading &&
+                    <p>
+                        Loading...
+                    </p>
+                }
+
+                <div className="row">
+
+                    {
+                        doctors.map(
+                            doctor => (
+
+                                <div
+                                    className="col-md-4 mb-3"
+                                    key={doctor.id}
+                                >
+
+                                    <div
+                                        className="card"
+                                    >
+
+                                        <div
+                                            className="card-body"
+                                        >
+
+                                            <h5>
+                                                {
+                                                    doctor.name
+                                                }
+                                            </h5>
+
+                                            <p>
+                                                {
+                                                    doctor.specialization
+                                                }
+                                            </p>
+
+                                            <p>
+                                                Experience:
+                                                {
+                                                    doctor.experience
+                                                }
+                                                years
+                                            </p>
+
+                                            <p>
+                                                ₹
+                                                {
+                                                    doctor.consultation_fee
+                                                }
+                                            </p>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            ))
+                    }
+
+                </div>
+
+            </div>
         </>
     );
 }

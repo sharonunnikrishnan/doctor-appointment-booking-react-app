@@ -13,5 +13,7 @@ export const login = async (data) => {
 
 export const logout = async () => {
 
-    return await api.post('/logout');
+    return await api.post(
+        '/logout'
+    );
 };
